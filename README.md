@@ -72,7 +72,7 @@ O menu reaparece após `3` e `4` e o processo encerra com código `0` após `5`.
 
 Repositório: https://github.com/ViniMelro/livraria-sdd
 
-Git Flow completo: `main` e `develop`; PR #1 aprovou as specs antes do código; PRs #2 a #6 integraram as cinco features na `develop`; PR #7 juntou `release/v1.0.0` na `main` com tag `v1.0.0` e Release no GitHub; PR #8 fez o back-merge na `develop`. Branches temporárias apagadas.
+Git Flow completo: `main` e `develop`; PR #1 aprovou as specs antes do código; PRs #2 a #6 integraram as cinco features na `develop`; PR #7 juntou `release/v1.0.0` na `main` com tag `v1.0.0` e Release no GitHub; PR #8 fez o back-merge na `develop`; PR #9 sincronizou `develop` → `main`; PRs #10 e #11 levaram `docs/estimativa.md` e o README final até a `main`; PR #12 atualiza este resumo. Branches temporárias apagadas.
 
 ## O que ficou faltando
 
