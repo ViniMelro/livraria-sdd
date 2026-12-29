@@ -12,7 +12,7 @@
   Onde: `src/Livro.ts`, `src/Impresso.ts`, `src/Eletronico.ts` e os testes ao lado
 - [x] **S2** Cadastro com limites - CAD-04, CAD-07, CAD-11
   Onde: `src/LivrariaVirtual.ts`, `src/LivrariaVirtual.test.ts`
-- [ ] **S3** Cadastro "ambos" - CAD-08, CAD-09, CAD-10
+- [x] **S3** Cadastro "ambos" - CAD-08, CAD-09, CAD-10
   Onde: `src/LivrariaVirtual.ts`, `src/LivrariaVirtual.test.ts`
 
 ## Handoff
