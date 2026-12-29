@@ -28,7 +28,7 @@ export class Impresso extends Livro {
     this.estoque = estoque;
   }
 
-  atualizarEstoque(): void {
+  override atualizarEstoque(): void {
     this.estoque -= 1;
   }
 
