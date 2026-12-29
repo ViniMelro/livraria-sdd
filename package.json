@@ -1,0 +1,23 @@
+{
+  "name": "livraria-sdd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "tsx src/main.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.17",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
