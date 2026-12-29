@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { LivrariaVirtual } from "./LivrariaVirtual.js";
 import { Impresso } from "./Impresso.js";
 import { Eletronico } from "./Eletronico.js";
@@ -189,5 +189,51 @@ describe("LivrariaVirtual · limite de vendas", () => {
     expect(livraria.getVendas()).toHaveLength(50);
     expect(impresso.getEstoque()).toBe(estoqueApos50);
     expect(livraria.formatarMensagemLimiteVendas()).toContain("50");
+  });
+});
+
+describe("LivrariaVirtual · listar todos os livros", () => {
+  it("LIS-03 listarLivros chama listarLivrosImpressos e listarLivrosEletronicos nessa ordem", () => {
+    const livraria = new LivrariaVirtual();
+    const ordem: string[] = [];
+    const impressos = vi
+      .spyOn(livraria, "listarLivrosImpressos")
+      .mockImplementation(() => ordem.push("impressos"));
+    const eletronicos = vi
+      .spyOn(livraria, "listarLivrosEletronicos")
+      .mockImplementation(() => ordem.push("eletronicos"));
+
+    livraria.listarLivros();
+
+    expect(impressos).toHaveBeenCalledTimes(1);
+    expect(eletronicos).toHaveBeenCalledTimes(1);
+    expect(ordem).toEqual(["impressos", "eletronicos"]);
+  });
+
+  it("LIS-03 listarLivros exibe impressos e eletronicos via toString", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico(dados("O Alienista"), 850)!;
+    const linhas: string[] = [];
+
+    livraria.listarLivros((linha) => linhas.push(linha));
+
+    expect(linhas.some((linha) => linha.includes(impresso.toString()))).toBe(true);
+    expect(linhas.some((linha) => linha.includes(eletronico.toString()))).toBe(true);
+    expect(linhas.indexOf(`[0] ${impresso.toString()}`)).toBeLessThan(
+      linhas.indexOf(`[0] ${eletronico.toString()}`),
+    );
+  });
+
+  it("LIS-03 listarLivros com listas vazias exibe as duas mensagens", () => {
+    const livraria = new LivrariaVirtual();
+    const linhas: string[] = [];
+
+    livraria.listarLivros((linha) => linhas.push(linha));
+
+    expect(linhas).toEqual([
+      "Nenhum livro impresso cadastrado.",
+      "Nenhum livro eletrônico cadastrado.",
+    ]);
   });
 });

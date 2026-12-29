@@ -208,6 +208,11 @@ export class LivrariaVirtual {
     this.eletronicos.forEach((livro, index) => escrever(`[${index}] ${livro.toString()}`));
   }
 
+  listarLivros(escrever: (linha: string) => void = (linha) => console.log(linha)): void {
+    this.listarLivrosImpressos(escrever);
+    this.listarLivrosEletronicos(escrever);
+  }
+
   resolverIndice(tipo: "impresso" | "eletronico", index: number): Livro | null {
     const lista = tipo === "impresso" ? this.impressos : this.eletronicos;
     return lista[index] ?? null;
