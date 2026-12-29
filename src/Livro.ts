@@ -42,6 +42,10 @@ export abstract class Livro {
     return 0;
   }
 
+  atualizarEstoque(): void {
+    // Livros sem controle de estoque não sofrem baixa na venda.
+  }
+
   toString(): string {
     return `${this.titulo} | ${this.autores} | ${this.editora} | ${this.preco.toFixed(2)}`;
   }
