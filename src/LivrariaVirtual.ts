@@ -288,6 +288,10 @@ export class LivrariaVirtual {
   }
 
   listarVendas(escrever: (linha: string) => void = (linha) => console.log(linha)): void {
+    if (this.vendas.length === 0) {
+      escrever("Nenhuma venda registrada.");
+      return;
+    }
     this.vendas.forEach((venda) => {
       escrever(
         `Venda ${venda.getNumero()} | Cliente: ${venda.getCliente()} | Valor: R$ ${venda

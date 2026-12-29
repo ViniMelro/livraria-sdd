@@ -265,4 +265,13 @@ describe("LivrariaVirtual · listar vendas", () => {
 
     expect(linhas.some((linha) => linha.includes(`Venda ${venda.getNumero()}`) && linha.includes("40,50"))).toBe(true);
   });
+
+  it("VND-02 exibe mensagem quando nao ha vendas registradas", () => {
+    const livraria = new LivrariaVirtual();
+    const linhas: string[] = [];
+
+    livraria.listarVendas((linha) => linhas.push(linha));
+
+    expect(linhas).toEqual(["Nenhuma venda registrada."]);
+  });
 });
