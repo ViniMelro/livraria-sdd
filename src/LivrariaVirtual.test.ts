@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import { LivrariaVirtual } from "./LivrariaVirtual.js";
 import { Impresso } from "./Impresso.js";
@@ -273,5 +274,59 @@ describe("LivrariaVirtual · listar vendas", () => {
     livraria.listarVendas((linha) => linhas.push(linha));
 
     expect(linhas).toEqual(["Nenhuma venda registrada."]);
+  });
+});
+
+describe("LivrariaVirtual · menu principal", () => {
+  it("MEN-01 exibe as cinco opcoes do menu na ordem", () => {
+    const menu = LivrariaVirtual.formatarMenu();
+    const opcoes = [
+      "1 - Cadastrar livro",
+      "2 - Realizar venda",
+      "3 - Listar livros",
+      "4 - Listar vendas",
+      "5 - Sair",
+    ];
+
+    for (const opcao of opcoes) expect(menu).toContain(opcao);
+    const posicoes = opcoes.map((opcao) => menu.indexOf(opcao));
+    expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));
+  });
+
+  it("MEN-02 despacha cada opcao valida ao metodo correspondente", async () => {
+    const livraria = new LivrariaVirtual();
+    const cadastrar = vi.spyOn(livraria, "cadastrarLivro").mockResolvedValue();
+    const vender = vi.spyOn(livraria, "realizarVenda").mockResolvedValue();
+    const listarLivros = vi.spyOn(livraria, "listarLivros").mockImplementation(() => {});
+    const listarVendas = vi.spyOn(livraria, "listarVendas").mockImplementation(() => {});
+
+    expect(await LivrariaVirtual.executarOpcaoMenu(livraria, 1)).toBe(true);
+    expect(cadastrar).toHaveBeenCalledTimes(1);
+    expect(await LivrariaVirtual.executarOpcaoMenu(livraria, 2)).toBe(true);
+    expect(vender).toHaveBeenCalledTimes(1);
+    expect(await LivrariaVirtual.executarOpcaoMenu(livraria, 3)).toBe(true);
+    expect(listarLivros).toHaveBeenCalledTimes(1);
+    expect(await LivrariaVirtual.executarOpcaoMenu(livraria, 4)).toBe(true);
+    expect(listarVendas).toHaveBeenCalledTimes(1);
+  });
+
+  it("MEN-05 encerra sem chamar nenhuma operacao", async () => {
+    const livraria = new LivrariaVirtual();
+    const cadastrar = vi.spyOn(livraria, "cadastrarLivro").mockResolvedValue();
+    const vender = vi.spyOn(livraria, "realizarVenda").mockResolvedValue();
+    const listarLivros = vi.spyOn(livraria, "listarLivros").mockImplementation(() => {});
+    const listarVendas = vi.spyOn(livraria, "listarVendas").mockImplementation(() => {});
+
+    expect(await LivrariaVirtual.executarOpcaoMenu(livraria, 5)).toBe(false);
+    expect(cadastrar).not.toHaveBeenCalled();
+    expect(vender).not.toHaveBeenCalled();
+    expect(listarLivros).not.toHaveBeenCalled();
+    expect(listarVendas).not.toHaveBeenCalled();
+  });
+
+  it("MEN-06 src/main.ts inicia o programa com await LivrariaVirtual.main()", () => {
+    const codigo = readFileSync(new URL("./main.ts", import.meta.url), "utf8");
+
+    expect(codigo).toContain("await LivrariaVirtual.main()");
   });
 });

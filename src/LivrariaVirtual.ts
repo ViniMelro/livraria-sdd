@@ -1,10 +1,13 @@
+import type { Interface } from "node:readline/promises";
 import { Impresso } from "./Impresso.js";
 import { Eletronico } from "./Eletronico.js";
 import { Livro } from "./Livro.js";
 import { Venda } from "./Venda.js";
 import {
   criarLeitor,
+  formatarMensagemOpcaoInvalida,
   lerDadosComuns,
+  parseOpcaoMenu,
   perguntarInteiro,
   perguntarNumero,
   perguntarTexto,
@@ -139,8 +142,8 @@ export class LivrariaVirtual {
     return { impresso, eletronico };
   }
 
-  async cadastrarLivro(): Promise<void> {
-    const rl = criarLeitor();
+  async cadastrarLivro(leitor?: Interface): Promise<void> {
+    const rl = leitor ?? criarLeitor();
     try {
       console.log("Tipo (1 - impresso, 2 - eletrônico, 3 - ambos):");
       const tipo = await perguntarInteiro(rl, "Opção: ");
@@ -184,7 +187,7 @@ export class LivrariaVirtual {
         console.log("Tipo inválido. Escolha 1, 2 ou 3.");
       }
     } finally {
-      rl.close();
+      if (!leitor) rl.close();
     }
   }
 
@@ -242,12 +245,12 @@ export class LivrariaVirtual {
     return venda;
   }
 
-  async realizarVenda(): Promise<void> {
+  async realizarVenda(leitor?: Interface): Promise<void> {
     if (!this.podeRegistrarVenda()) {
       console.log(this.formatarMensagemLimiteVendas());
       return;
     }
-    const rl = criarLeitor();
+    const rl = leitor ?? criarLeitor();
     try {
       const cliente = await perguntarTexto(rl, "Nome do cliente: ");
       let quantidade = await perguntarInteiro(rl, "Quantidade de livros (mínimo 1): ");
@@ -283,7 +286,7 @@ export class LivrariaVirtual {
       const venda = this.registrarVenda(cliente, livrosEscolhidos);
       if (venda) console.log(this.formatarConfirmacaoVenda(venda));
     } finally {
-      rl.close();
+      if (!leitor) rl.close();
     }
   }
 
@@ -303,5 +306,60 @@ export class LivrariaVirtual {
         if (linha) escrever(linha);
       }
     });
+  }
+
+  static formatarMenu(): string {
+    return [
+      "===== LIVRARIA VIRTUAL =====",
+      "1 - Cadastrar livro",
+      "2 - Realizar venda",
+      "3 - Listar livros",
+      "4 - Listar vendas",
+      "5 - Sair",
+    ].join("\n");
+  }
+
+  static async executarOpcaoMenu(
+    livraria: LivrariaVirtual,
+    opcao: number,
+    leitor?: Interface,
+  ): Promise<boolean> {
+    switch (opcao) {
+      case 1:
+        await livraria.cadastrarLivro(leitor);
+        return true;
+      case 2:
+        await livraria.realizarVenda(leitor);
+        return true;
+      case 3:
+        livraria.listarLivros();
+        return true;
+      case 4:
+        livraria.listarVendas();
+        return true;
+      case 5:
+        return false;
+      default:
+        return true;
+    }
+  }
+
+  static async main(): Promise<void> {
+    const livraria = new LivrariaVirtual();
+    const rl = criarLeitor();
+    try {
+      while (true) {
+        console.log(LivrariaVirtual.formatarMenu());
+        const opcao = parseOpcaoMenu(await perguntarTexto(rl, "Opção: "));
+        if (opcao === null) {
+          console.log(formatarMensagemOpcaoInvalida());
+          continue;
+        }
+        const continuar = await LivrariaVirtual.executarOpcaoMenu(livraria, opcao, rl);
+        if (!continuar) break;
+      }
+    } finally {
+      rl.close();
+    }
   }
 }
