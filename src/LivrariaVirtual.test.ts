@@ -237,3 +237,41 @@ describe("LivrariaVirtual · listar todos os livros", () => {
     ]);
   });
 });
+
+describe("LivrariaVirtual · listar vendas", () => {
+  it("VND-01 e VND-03 exibem numero, cliente, livros e valor com duas casas", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
+    const venda = livraria.registrarVenda("Ana", [impresso, eletronico])!;
+    const linhas: string[] = [];
+
+    livraria.listarVendas((linha) => linhas.push(linha));
+
+    expect(linhas).toContain(
+      `Venda ${venda.getNumero()} | Cliente: Ana | Valor: R$ 60,00`,
+    );
+    expect(linhas).toContain(impresso.toString());
+    expect(linhas).toContain(eletronico.toString());
+  });
+
+  it("VND-03 mantem duas casas decimais mesmo quando o valor e inteiro ou tem uma casa", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso({ ...dados("Dom Casmurro"), preco: 30.5 }, 10, 5)!;
+    const venda = livraria.registrarVenda("Ana", [impresso])!;
+    const linhas: string[] = [];
+
+    livraria.listarVendas((linha) => linhas.push(linha));
+
+    expect(linhas.some((linha) => linha.includes(`Venda ${venda.getNumero()}`) && linha.includes("40,50"))).toBe(true);
+  });
+
+  it("VND-02 exibe mensagem quando nao ha vendas registradas", () => {
+    const livraria = new LivrariaVirtual();
+    const linhas: string[] = [];
+
+    livraria.listarVendas((linha) => linhas.push(linha));
+
+    expect(linhas).toEqual(["Nenhuma venda registrada."]);
+  });
+});

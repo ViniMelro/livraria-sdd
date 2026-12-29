@@ -286,4 +286,22 @@ export class LivrariaVirtual {
       rl.close();
     }
   }
+
+  listarVendas(escrever: (linha: string) => void = (linha) => console.log(linha)): void {
+    if (this.vendas.length === 0) {
+      escrever("Nenhuma venda registrada.");
+      return;
+    }
+    this.vendas.forEach((venda) => {
+      escrever(
+        `Venda ${venda.getNumero()} | Cliente: ${venda.getCliente()} | Valor: R$ ${venda
+          .getValor()
+          .toFixed(2)
+          .replace(".", ",")}`,
+      );
+      for (const linha of venda.listarLivros().split("\n")) {
+        if (linha) escrever(linha);
+      }
+    });
+  }
 }
