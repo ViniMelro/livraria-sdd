@@ -8,15 +8,15 @@
 
 ## Slices
 
-- [ ] **S1** Domínio de `Venda`: numeração, valor com frete, `addLivro`, baixa de estoque e `listarLivros` - VEN-01, VEN-02, VEN-03, VEN-05, VEN-07
+- [x] **S1** Domínio de `Venda`: numeração, valor com frete, `addLivro`, baixa de estoque e `listarLivros` - VEN-01, VEN-02, VEN-03, VEN-05, VEN-07
   Onde: `src/Venda.ts`, `src/Venda.test.ts`
-- [ ] **S2** `realizarVenda()` com escolha de índice e venda mista - VEN-04, VEN-08, VEN-09
+- [x] **S2** `realizarVenda()` com escolha de índice e venda mista - VEN-04, VEN-08, VEN-09
   Onde: `src/LivrariaVirtual.ts`, `src/LivrariaVirtual.test.ts`; usa LIS-06
-- [ ] **S3** Limite de vendas - VEN-06
+- [x] **S3** Limite de vendas - VEN-06
   Onde: `src/LivrariaVirtual.ts`, `src/LivrariaVirtual.test.ts`
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** `listarLivrosImpressos()` e `listarLivrosEletronicos()` implementadas aqui para reuso em `realizarVenda()` (LIS-06); `listarLivros()` e `listarVendas()` ficam para US-003. `Livro.atualizarEstoque()` é no-op e `Impresso` faz a baixa, evitando `instanceof` em `Venda`.
 **Dispatched:** none
 **Walked:** none
