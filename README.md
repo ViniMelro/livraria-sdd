@@ -68,6 +68,17 @@ Opção:
 
 O menu reaparece após `3` e `4` e o processo encerra com código `0` após `5`. Entradas `9` e `x` exibem `Opção inválida. Digite um número de 1 a 5.` e pedem a opção novamente.
 
-## Entrega
+## Histórico Git e entrega
 
-Repositório local com Git Flow (`main`, `develop`, `feature/*`); sem remote, push, release ou tag até autorização explícita.
+Repositório: https://github.com/ViniMelro/livraria-sdd
+
+Git Flow completo: `main` e `develop`; PR #1 aprovou as specs antes do código; PRs #2 a #6 integraram as cinco features na `develop`; PR #7 juntou `release/v1.0.0` na `main` com tag `v1.0.0` e Release no GitHub; PR #8 fez o back-merge na `develop`. Branches temporárias apagadas.
+
+## O que ficou faltando
+
+- Vídeo de até 5 minutos: não gravado, a pedido.
+- Persistência entre execuções e filtro de vendas: fora do escopo obrigatório (listados em `specs/US-004/spec.md`).
+
+## Consultas à IA
+
+A IA atuou como agente de desenvolvimento seguindo o SDD do doc 21 (especificar → planejar → tarefas → executar por slice, com teste antes da implementação). Consultas limitadas aos documentos base do projeto (enunciado, UML, Git Flow e material SDD); nenhuma solução pronta foi copiada e o stack dos docs 1 e 2 foi mantido sem alterações (ADR-0004).
