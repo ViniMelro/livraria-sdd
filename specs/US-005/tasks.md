@@ -8,7 +8,7 @@
 
 ## Slices
 
-- [ ] **S1** Menu mínimo funcionando de ponta a ponta - MEN-01, MEN-02, MEN-05, MEN-06
+- [x] **S1** Menu mínimo funcionando de ponta a ponta - MEN-01, MEN-02, MEN-05, MEN-06
   Onde: `src/LivrariaVirtual.ts`, `src/main.ts`
 - [ ] **S2** Validação de opção e de números - MEN-03, MEN-04
   Onde: `src/entrada.ts`, `src/entrada.test.ts`, `src/LivrariaVirtual.ts`
