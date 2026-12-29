@@ -61,6 +61,10 @@ export class LivrariaVirtual {
     return "ok";
   }
 
+  podeRegistrarVenda(): boolean {
+    return this.numVendas < LivrariaVirtual.MAX_VENDAS;
+  }
+
   adicionarImpresso(dados: DadosComuns, frete: number, estoque: number): Impresso | null {
     if (!this.podeCadastrarImpresso()) return null;
     const livro = new Impresso(
@@ -220,7 +224,12 @@ export class LivrariaVirtual {
       .replace(".", ",")}`;
   }
 
+  formatarMensagemLimiteVendas(): string {
+    return `Limite de ${LivrariaVirtual.MAX_VENDAS} vendas atingido. Venda não registrada.`;
+  }
+
   registrarVenda(cliente: string, itens: { livro: Livro; index: number }[]): Venda | null {
+    if (!this.podeRegistrarVenda()) return null;
     const venda = new Venda(cliente);
     for (const { livro, index } of itens) {
       venda.addLivro(livro, index);
@@ -231,6 +240,10 @@ export class LivrariaVirtual {
   }
 
   async realizarVenda(): Promise<void> {
+    if (!this.podeRegistrarVenda()) {
+      console.log(this.formatarMensagemLimiteVendas());
+      return;
+    }
     const rl = criarLeitor();
     try {
       const cliente = await perguntarTexto(rl, "Nome do cliente: ");

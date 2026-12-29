@@ -164,3 +164,23 @@ describe("LivrariaVirtual · realizar venda", () => {
     expect(linhasEletronicos).toContain("Nenhum livro eletrônico cadastrado.");
   });
 });
+
+describe("LivrariaVirtual · limite de vendas", () => {
+  it("VEN-06 bloqueia a 51ª venda e informa o limite sem baixar estoque", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 50)!;
+
+    expect(livraria.podeRegistrarVenda()).toBe(true);
+    for (let i = 0; i < 50; i++) {
+      expect(livraria.registrarVenda("Ana", [{ livro: impresso, index: 0 }])).not.toBeNull();
+    }
+    const estoqueApos50 = impresso.getEstoque();
+
+    expect(livraria.podeRegistrarVenda()).toBe(false);
+    expect(livraria.registrarVenda("Bruno", [{ livro: impresso, index: 0 }])).toBeNull();
+    expect(livraria.getNumVendas()).toBe(50);
+    expect(livraria.getVendas()).toHaveLength(50);
+    expect(impresso.getEstoque()).toBe(estoqueApos50);
+    expect(livraria.formatarMensagemLimiteVendas()).toContain("50");
+  });
+});
