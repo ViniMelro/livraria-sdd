@@ -1,5 +1,7 @@
 import { Impresso } from "./Impresso.js";
 import { Eletronico } from "./Eletronico.js";
+import { Livro } from "./Livro.js";
+import { Venda } from "./Venda.js";
 import {
   criarLeitor,
   lerDadosComuns,
@@ -16,6 +18,7 @@ export class LivrariaVirtual {
 
   private impressos: Impresso[] = [];
   private eletronicos: Eletronico[] = [];
+  private vendas: Venda[] = [];
   private numImpressos = 0;
   private numEletronicos = 0;
   private numVendas = 0;
@@ -26,6 +29,10 @@ export class LivrariaVirtual {
 
   getEletronicos(): Eletronico[] {
     return this.eletronicos;
+  }
+
+  getVendas(): Venda[] {
+    return this.vendas;
   }
 
   getNumImpressos(): number {
@@ -172,6 +179,93 @@ export class LivrariaVirtual {
       } else {
         console.log("Tipo inválido. Escolha 1, 2 ou 3.");
       }
+    } finally {
+      rl.close();
+    }
+  }
+
+  listarLivrosImpressos(
+    escrever: (linha: string) => void = (linha) => console.log(linha),
+  ): void {
+    if (this.impressos.length === 0) {
+      escrever("Nenhum livro impresso cadastrado.");
+      return;
+    }
+    this.impressos.forEach((livro, index) => escrever(`[${index}] ${livro.toString()}`));
+  }
+
+  listarLivrosEletronicos(
+    escrever: (linha: string) => void = (linha) => console.log(linha),
+  ): void {
+    if (this.eletronicos.length === 0) {
+      escrever("Nenhum livro eletrônico cadastrado.");
+      return;
+    }
+    this.eletronicos.forEach((livro, index) => escrever(`[${index}] ${livro.toString()}`));
+  }
+
+  resolverIndice(tipo: "impresso" | "eletronico", index: number): Livro | null {
+    const lista = tipo === "impresso" ? this.impressos : this.eletronicos;
+    return lista[index] ?? null;
+  }
+
+  formatarMensagemIndiceInvalido(): string {
+    return "Índice inválido. Escolha um índice da listagem.";
+  }
+
+  formatarConfirmacaoVenda(venda: Venda): string {
+    return `Venda ${venda.getNumero()} registrada. Cliente: ${venda.getCliente()}. Valor: R$ ${venda
+      .getValor()
+      .toFixed(2)
+      .replace(".", ",")}`;
+  }
+
+  registrarVenda(cliente: string, itens: { livro: Livro; index: number }[]): Venda | null {
+    const venda = new Venda(cliente);
+    for (const { livro, index } of itens) {
+      venda.addLivro(livro, index);
+    }
+    this.vendas.push(venda);
+    this.numVendas += 1;
+    return venda;
+  }
+
+  async realizarVenda(): Promise<void> {
+    const rl = criarLeitor();
+    try {
+      const cliente = await perguntarTexto(rl, "Nome do cliente: ");
+      let quantidade = await perguntarInteiro(rl, "Quantidade de livros (mínimo 1): ");
+      while (quantidade < 1) {
+        console.log("Informe ao menos 1 livro.");
+        quantidade = await perguntarInteiro(rl, "Quantidade de livros (mínimo 1): ");
+      }
+
+      const itens: { livro: Livro; index: number }[] = [];
+      for (let i = 0; i < quantidade; i++) {
+        console.log("Tipo do livro (1 - impresso, 2 - eletrônico):");
+        const opcao = await perguntarInteiro(rl, "Opção: ");
+        if (opcao !== 1 && opcao !== 2) {
+          console.log("Tipo inválido. Escolha 1 ou 2.");
+          i -= 1;
+          continue;
+        }
+        const tipo = opcao === 1 ? "impresso" : "eletronico";
+        if (tipo === "impresso") this.listarLivrosImpressos();
+        else this.listarLivrosEletronicos();
+
+        while (true) {
+          const index = await perguntarInteiro(rl, "Índice do livro: ");
+          const livro = this.resolverIndice(tipo, index);
+          if (livro) {
+            itens.push({ livro, index });
+            break;
+          }
+          console.log(this.formatarMensagemIndiceInvalido());
+        }
+      }
+
+      const venda = this.registrarVenda(cliente, itens);
+      if (venda) console.log(this.formatarConfirmacaoVenda(venda));
     } finally {
       rl.close();
     }

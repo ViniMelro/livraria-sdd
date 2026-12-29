@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { LivrariaVirtual } from "./LivrariaVirtual.js";
+import { Impresso } from "./Impresso.js";
+import { Eletronico } from "./Eletronico.js";
+import { Venda } from "./Venda.js";
 
 const dados = (titulo: string) => ({ titulo, autores: "Autor", editora: "Editora", preco: 30 });
 
@@ -83,5 +86,81 @@ describe("LivrariaVirtual · cadastro ambos", () => {
     expect(livraria.getImpressos()).toHaveLength(0);
     expect(livraria.getNumImpressos()).toBe(0);
     expect(livraria.formatarMensagemLimiteAmbos("eletronico")).toContain("eletrônicos");
+  });
+});
+
+describe("LivrariaVirtual · realizar venda", () => {
+  it("VEN-04 valida o indice escolhido e informa quando nao corresponde a um livro", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+
+    expect(livraria.resolverIndice("impresso", 0)).toBe(impresso);
+    expect(livraria.resolverIndice("impresso", 1)).toBeNull();
+    expect(livraria.resolverIndice("eletronico", 0)).toBeNull();
+    expect(livraria.formatarMensagemIndiceInvalido()).toContain("índice");
+    expect(livraria.getVendas()).toHaveLength(0);
+  });
+
+  it("VEN-09 registra venda mista com impresso e eletronico nos indices escolhidos", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
+
+    const venda = livraria.registrarVenda("Ana", [
+      { livro: impresso, index: 0 },
+      { livro: eletronico, index: 1 },
+    ]);
+
+    expect(venda).toBeInstanceOf(Venda);
+    expect(venda!.getCliente()).toBe("Ana");
+    expect(venda!.getLivros()).toHaveLength(2);
+    expect(venda!.getLivros()[0]).toBeInstanceOf(Impresso);
+    expect(venda!.getLivros()[1]).toBeInstanceOf(Eletronico);
+    expect(venda!.getValor()).toBe(60);
+    expect(impresso.getEstoque()).toBe(4);
+    expect(livraria.getVendas()).toEqual([venda]);
+    expect(livraria.getNumVendas()).toBe(1);
+  });
+
+  it("VEN-08 confirma a venda com numero, cliente e valor com duas casas", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
+    const venda = livraria.registrarVenda("Ana", [
+      { livro: impresso, index: 0 },
+      { livro: eletronico, index: 1 },
+    ])!;
+
+    const mensagem = livraria.formatarConfirmacaoVenda(venda);
+
+    expect(mensagem).toContain(`Venda ${venda.getNumero()}`);
+    expect(mensagem).toContain("Ana");
+    expect(mensagem).toContain("60,00");
+  });
+
+  it("LIS-06 reusa listarLivrosImpressos e listarLivrosEletronicos com toString", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico(dados("O Alienista"), 850)!;
+    const linhasImpressos: string[] = [];
+    const linhasEletronicos: string[] = [];
+
+    livraria.listarLivrosImpressos((linha) => linhasImpressos.push(linha));
+    livraria.listarLivrosEletronicos((linha) => linhasEletronicos.push(linha));
+
+    expect(linhasImpressos.some((linha) => linha.includes(impresso.toString()))).toBe(true);
+    expect(linhasEletronicos.some((linha) => linha.includes(eletronico.toString()))).toBe(true);
+  });
+
+  it("LIS-04 e LIS-05 avisam quando a listagem esta vazia", () => {
+    const livraria = new LivrariaVirtual();
+    const linhasImpressos: string[] = [];
+    const linhasEletronicos: string[] = [];
+
+    livraria.listarLivrosImpressos((linha) => linhasImpressos.push(linha));
+    livraria.listarLivrosEletronicos((linha) => linhasEletronicos.push(linha));
+
+    expect(linhasImpressos).toContain("Nenhum livro impresso cadastrado.");
+    expect(linhasEletronicos).toContain("Nenhum livro eletrônico cadastrado.");
   });
 });
