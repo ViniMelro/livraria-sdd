@@ -228,12 +228,10 @@ export class LivrariaVirtual {
     return `Limite de ${LivrariaVirtual.MAX_VENDAS} vendas atingido. Venda não registrada.`;
   }
 
-  registrarVenda(cliente: string, itens: { livro: Livro; index: number }[]): Venda | null {
+  registrarVenda(cliente: string, livros: Livro[]): Venda | null {
     if (!this.podeRegistrarVenda()) return null;
     const venda = new Venda(cliente);
-    for (const { livro, index } of itens) {
-      venda.addLivro(livro, index);
-    }
+    livros.forEach((livro, index) => venda.addLivro(livro, index));
     this.vendas.push(venda);
     this.numVendas += 1;
     return venda;
@@ -253,7 +251,7 @@ export class LivrariaVirtual {
         quantidade = await perguntarInteiro(rl, "Quantidade de livros (mínimo 1): ");
       }
 
-      const itens: { livro: Livro; index: number }[] = [];
+      const livrosEscolhidos: Livro[] = [];
       for (let i = 0; i < quantidade; i++) {
         console.log("Tipo do livro (1 - impresso, 2 - eletrônico):");
         const opcao = await perguntarInteiro(rl, "Opção: ");
@@ -270,14 +268,14 @@ export class LivrariaVirtual {
           const index = await perguntarInteiro(rl, "Índice do livro: ");
           const livro = this.resolverIndice(tipo, index);
           if (livro) {
-            itens.push({ livro, index });
+            livrosEscolhidos.push(livro);
             break;
           }
           console.log(this.formatarMensagemIndiceInvalido());
         }
       }
 
-      const venda = this.registrarVenda(cliente, itens);
+      const venda = this.registrarVenda(cliente, livrosEscolhidos);
       if (venda) console.log(this.formatarConfirmacaoVenda(venda));
     } finally {
       rl.close();

@@ -106,10 +106,7 @@ describe("LivrariaVirtual · realizar venda", () => {
     const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
     const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
 
-    const venda = livraria.registrarVenda("Ana", [
-      { livro: impresso, index: 0 },
-      { livro: eletronico, index: 1 },
-    ]);
+    const venda = livraria.registrarVenda("Ana", [impresso, eletronico]);
 
     expect(venda).toBeInstanceOf(Venda);
     expect(venda!.getCliente()).toBe("Ana");
@@ -122,14 +119,24 @@ describe("LivrariaVirtual · realizar venda", () => {
     expect(livraria.getNumVendas()).toBe(1);
   });
 
+  it("VEN-09 mantem os dois livros quando impresso e eletronico tem o mesmo indice no catalogo", () => {
+    const livraria = new LivrariaVirtual();
+    const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
+    const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
+
+    const escolhidos = [livraria.resolverIndice("impresso", 0), livraria.resolverIndice("eletronico", 0)];
+    const venda = livraria.registrarVenda("Ana", escolhidos.filter((l): l is Impresso | Eletronico => l !== null));
+
+    expect(venda!.getLivros()).toEqual([impresso, eletronico]);
+    expect(venda!.getValor()).toBe(60);
+    expect(impresso.getEstoque()).toBe(4);
+  });
+
   it("VEN-08 confirma a venda com numero, cliente e valor com duas casas", () => {
     const livraria = new LivrariaVirtual();
     const impresso = livraria.adicionarImpresso(dados("Dom Casmurro"), 10, 5)!;
     const eletronico = livraria.adicionarEletronico({ ...dados("O Alienista"), preco: 20 }, 850)!;
-    const venda = livraria.registrarVenda("Ana", [
-      { livro: impresso, index: 0 },
-      { livro: eletronico, index: 1 },
-    ])!;
+    const venda = livraria.registrarVenda("Ana", [impresso, eletronico])!;
 
     const mensagem = livraria.formatarConfirmacaoVenda(venda);
 
@@ -172,12 +179,12 @@ describe("LivrariaVirtual · limite de vendas", () => {
 
     expect(livraria.podeRegistrarVenda()).toBe(true);
     for (let i = 0; i < 50; i++) {
-      expect(livraria.registrarVenda("Ana", [{ livro: impresso, index: 0 }])).not.toBeNull();
+      expect(livraria.registrarVenda("Ana", [impresso])).not.toBeNull();
     }
     const estoqueApos50 = impresso.getEstoque();
 
     expect(livraria.podeRegistrarVenda()).toBe(false);
-    expect(livraria.registrarVenda("Bruno", [{ livro: impresso, index: 0 }])).toBeNull();
+    expect(livraria.registrarVenda("Bruno", [impresso])).toBeNull();
     expect(livraria.getNumVendas()).toBe(50);
     expect(livraria.getVendas()).toHaveLength(50);
     expect(impresso.getEstoque()).toBe(estoqueApos50);
