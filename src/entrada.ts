@@ -28,6 +28,18 @@ export function parseInteiro(valor: string): number | null {
   return numero !== null && Number.isInteger(numero) ? numero : null;
 }
 
+export type OpcaoMenu = 1 | 2 | 3 | 4 | 5;
+
+export function parseOpcaoMenu(valor: string): OpcaoMenu | null {
+  const numero = parseInteiro(valor);
+  if (numero === null || numero < 1 || numero > 5) return null;
+  return numero as OpcaoMenu;
+}
+
+export function formatarMensagemOpcaoInvalida(): string {
+  return "Opção inválida. Digite um número de 1 a 5.";
+}
+
 export async function perguntarNumero(rl: Interface, prompt: string): Promise<number> {
   while (true) {
     const numero = parseNumero(await perguntarTexto(rl, prompt));

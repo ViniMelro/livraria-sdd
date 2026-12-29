@@ -10,7 +10,7 @@
 
 - [x] **S1** Menu mínimo funcionando de ponta a ponta - MEN-01, MEN-02, MEN-05, MEN-06
   Onde: `src/LivrariaVirtual.ts`, `src/main.ts`
-- [ ] **S2** Validação de opção e de números - MEN-03, MEN-04
+- [x] **S2** Validação de opção e de números - MEN-03, MEN-04
   Onde: `src/entrada.ts`, `src/entrada.test.ts`, `src/LivrariaVirtual.ts`
 
 ## Checks
@@ -20,6 +20,6 @@ Prova: executar `npm run dev`, escolher `3`, `4` e `5` e registrar o output no R
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** `cadastrarLivro()` e `realizarVenda()` aceitam um `Interface` opcional para reutilizar o único `readline` criado por `main()`, evitando duas interfaces sobre `process.stdin`. Validação do menu em funções puras em `src/entrada.ts` (ADR-0001). C1 registrado no README.
 **Dispatched:** none
 **Walked:** none

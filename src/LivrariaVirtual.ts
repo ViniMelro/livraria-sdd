@@ -5,8 +5,9 @@ import { Livro } from "./Livro.js";
 import { Venda } from "./Venda.js";
 import {
   criarLeitor,
+  formatarMensagemOpcaoInvalida,
   lerDadosComuns,
-  parseInteiro,
+  parseOpcaoMenu,
   perguntarInteiro,
   perguntarNumero,
   perguntarTexto,
@@ -349,9 +350,9 @@ export class LivrariaVirtual {
     try {
       while (true) {
         console.log(LivrariaVirtual.formatarMenu());
-        const opcao = parseInteiro(await perguntarTexto(rl, "Opção: "));
+        const opcao = parseOpcaoMenu(await perguntarTexto(rl, "Opção: "));
         if (opcao === null) {
-          console.log("Opção inválida. Escolha de 1 a 5.");
+          console.log(formatarMensagemOpcaoInvalida());
           continue;
         }
         const continuar = await LivrariaVirtual.executarOpcaoMenu(livraria, opcao, rl);
